@@ -20,12 +20,13 @@ function validTarget(s) {
 function status(s){$('status').textContent=s}
 if (!validTarget(target) || !talk) {
   status(
-    'URL válida: ' + validTarget(target) +
-    ' | Charla recibida: ' + Boolean(talk) +
-    ' | Ruta: ' + (target ? new URL(target).pathname : 'vacía')
+    'Enlace de escaneo no válido. ' +
+    'Abre el escáner desde la aplicación del club.'
   );
+
   $('start').disabled = true;
   $('back').hidden = true;
+
 } else {
   $('back').href = target;
 }
