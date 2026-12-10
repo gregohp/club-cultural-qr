@@ -2,7 +2,17 @@
 const $=id=>document.getElementById(id);const params=new URLSearchParams(location.search);const target=params.get('return')||'',talk=params.get('talk')||'';let scanner=null,found=false;
 function validTarget(s){try{const u=new URL(s);return u.protocol==='https:'&&u.hostname==='script.google.com'&&/^\/macros\/s\/[^/]+\/exec$/.test(u.pathname)}catch{return false}}
 function status(s){$('status').textContent=s}
-if(!validTarget(target)||!talk){status('Enlace de escaneo no válido. Abre el escáner desde la aplicación del club.');$('start').disabled=true;$('back').hidden=true}else{$('back').href=target}
+if (!validTarget(target) || !talk) {
+  status(
+    'URL válida: ' + validTarget(target) +
+    ' | Charla recibida: ' + Boolean(talk) +
+    ' | Ruta: ' + (target ? new URL(target).pathname : 'vacía')
+  );
+  $('start').disabled = true;
+  $('back').hidden = true;
+} else {
+  $('back').href = target;
+}
 $('start').addEventListener('click',async()=>{try{if(typeof Html5Qrcode==='undefined')throw Error('No se ha cargado la librería QR. Revisa la conexión a Internet.');scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},async token=>{if(found)return;token=String(token).trim();if(!/^[a-f0-9]{32}$/i.test(token)){status('Este QR no parece un carnet válido del club.');return}found=true;status('QR leído. Volviendo a la aplicación...');try{await scanner.stop()}catch(e){}const u=new URL(target);u.searchParams.set('talk',talk);u.searchParams.set('token',token);location.replace(u.toString())},()=>{});$('start').disabled=true;$('stop').disabled=false}catch(e){status('No se pudo abrir la cámara: '+(e.message||e));scanner=null}});
 $('stop').addEventListener('click',async()=>{if(scanner){try{await scanner.stop();scanner.clear()}catch(e){}scanner=null}$('start').disabled=false;$('stop').disabled=true});
 </script></body></html>
